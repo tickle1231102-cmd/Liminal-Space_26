@@ -54,7 +54,7 @@
   - `spaces/school` 심야 학교(PRD 12절): `zones/`(현관·복도·급식실·강당/방송실), `objects/`, `audio/`, 키트·텍스처·파편
   - `spaces/bathhouse` 심야 센토(PRD 13절): `zones/`(겐칸·탈의실·욕실·보일러실, 여탕 날개는 `WomenDressingZone` + `BathHallZone side="women"` 거울상, 보일러실 철창까지 가는 `ServiceCorridorZone`), `BathKit`(콜라이더·모듈 배치 키트, 모델은 `art/blender/bathhouse`), 분위기
   - `spaces/jjimjilbang` 새벽의 찜질방(PRD 15절, 계획은 `docs/space-jjimjilbang-plan.md`): `layout.ts`(평면 좌표 원본), `JjimKit`(박스 셸 + 공용 표면 재질 + 모델 배치, 모델은 `art/blender/jjimjilbang`, 공용 재질은 `art/blender/lib/jjim_common.py`), `zones/`(입구·찜질 골목·테마방·대청마루·토굴 수면실·직원 통로), `createJjimDecor`·`JjimProp(s)`(시드 소품 배치, 밀기/끌기·부력), `JjimMachines`(혼자 움직이는 안마의자·온도계·세탁기·TV), `JjimFragments`, `JjimAudio`. 계획의 5단계까지 구현 — 모바일('low')에서는 `JjimKit`의 `FillLight`/`Lamp lit`으로 조명 수를 줄인다. 실기기 성능 측정은 아직 없다.
-  - `spaces/palace` 밤의 궁궐(PRD 16절, 계획은 `docs/space-palace-plan.md`): `layout.ts`(평면 좌표 원본), 밤하늘 분위기. 현재 0단계 — 공간 등록과 빈 박석 마당만 있다. 구역은 `zones/`에 궁문·조정·회랑·대청·뒤뜰 순으로 채운다. 한옥 모델 공용 헬퍼는 `art/blender/lib/hanok.py`(칸 간격·처마 곡선·기둥).
+  - `spaces/palace` 밤의 궁궐(PRD 16절, 계획은 `docs/space-palace-plan.md`): `layout.ts`(평면 좌표 원본), `PalaceKit`(박스·벽·경사로에 표면 재질을 입히는 키트, 모델 배치 `Model`/`ModelRow`), `zones/`(매표소 앞마당과 궁문·조정과 회랑·대청/누마루/온돌방·뒤뜰). 담장·기단·바닥은 박스, 기둥·목구조·지붕·초롱은 `art/blender/palace` 모델이다. 물리 소품은 `PalaceProp`/`PalaceProps`와 시드 배치 `createPalaceDecor`(모델은 `art/blender/lib/palace_props.py`). 현재 3단계 — 고정 소품·파편·오디오는 아직 없다. 한옥 모델 공용 헬퍼는 `art/blender/lib/hanok.py`(곡선 지붕·기와 텍스처·서까래·기둥·칸 모듈·재질).
 - `art/blender` — Blender 헤드리스 모델 스크립트(`lib/` 공용, `<space>/<name>.py`) → `npm run assets:build` → `public/assets/models/<space>/`
 - `public/assets` — glTF/오디오 (출처는 `ATTRIBUTION.md`)
 - `electron/` — Steam용 Electron 셸
