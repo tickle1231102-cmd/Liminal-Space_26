@@ -1,6 +1,9 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
+import { useMemo } from 'react'
+import { Steam } from '../../../core/world/Steam'
 import { Water } from '../../../core/world/WaterSurface'
-import { Block, Box, Floor, LIGHT, PALETTE, Ramp, Wall } from '../PalaceKit'
+import { Block, Box, Floor, LIGHT, Model, ModelRow, PALETTE, Ramp, Wall } from '../PalaceKit'
+import { useOpenJar } from '../PalaceProps'
 import { ALLEY, BACKYARD, CORRIDOR_H, COURT, JANGDOK, POND, WALL_H } from '../layout'
 
 const B = BACKYARD
@@ -17,12 +20,26 @@ const JAR_ROWS: { z: number; d: number; h: number }[] = [
   { z: -47, d: 0.4, h: 0.45 },
 ]
 const JAR_X = [-15.2, -13.8, -12.4, -11]
+/** jangdok.py의 기준 치수: 지름 0.7, 높이 0.87 */
+const JARS = JAR_ROWS.flatMap((row) =>
+  JAR_X.map((x) => ({
+    position: [x, J.top, row.z] as [number, number, number],
+    scale: [row.d / 0.7, row.h / 0.87, row.d / 0.7] as [number, number, number],
+    row,
+  })),
+)
+const CHIMNEY: [number, number] = [17, -42.2]
+const SMOKE_X: [number, number] = [CHIMNEY[0] - 0.15, CHIMNEY[0] + 0.15]
+const SMOKE_Z: [number, number] = [CHIMNEY[1] - 0.15, CHIMNEY[1] + 0.15]
 
 /**
  * 뒤뜰 — 원작의 백스테이지. 방지, 장독대, 담장 사이로 ㄱ자로 꺾이는 행랑 골목.
  * x[-20,20] · z[-58,-40]. 바깥 담장(x=±20, z=-58)도 여기서 세운다.
  */
-export function BackyardZone({ reduceMotion }: { reduceMotion: boolean }) {
+export function BackyardZone({ reduceMotion, quality }: { reduceMotion: boolean; quality: 'high' | 'low' }) {
+  // 뚜껑이 열린 장독 하나만 재시드로 바뀐다
+  const open = useOpenJar(JARS.length)
+  const { closed, opened } = useMemo(() => ({ closed: JARS.filter((_, i) => i !== open), opened: JARS.filter((_, i) => i === open) }), [open])
   return (
     <group name="palace-backyard">
       {/* 방지 구멍을 남기고 바닥을 네 조각으로 */}
@@ -53,16 +70,18 @@ export function BackyardZone({ reduceMotion }: { reduceMotion: boolean }) {
           <meshStandardMaterial color={PALETTE.earth} roughness={0.9} />
         </mesh>
       </RigidBody>
+      <Model name="pine" position={[POND_MID[0], 0.15, POND_MID[1]]} rotationY={0.8} />
       <Water id="palace-pond" x={P.x} z={P.z} y={P.surface} floor={P.bottom} color="#3d5a63" reduceMotion={reduceMotion} />
 
       {/* 장독대 */}
       <Block x={J.x} z={J.z} y={[0, J.top]} color={PALETTE.stone} surface="Granite" />
       <Ramp x={J.ramp.x} z={J.ramp.z} from={0} to={J.top} toward="-x" />
-      {JAR_ROWS.flatMap((row) =>
-        JAR_X.map((x) => (
-          <Box key={`${x}:${row.z}`} position={[x, J.top + row.h / 2, row.z]} size={[row.d, row.h, row.d]} color={PALETTE.jar} roughness={0.4} />
-        )),
-      )}
+      {/* 장독 — 겉모습은 모델(줄마다 크기만 다르다), 콜라이더는 박스. 하나만 뚜껑이 열려 물이 차 있다 */}
+      <ModelRow name="jangdok" items={closed} />
+      <ModelRow name="jangdok_open" items={opened} />
+      {JARS.map(({ position: [x, , z], row }) => (
+        <Box key={`${x}:${z}`} position={[x, J.top + row.h / 2, z]} size={[row.d * 0.8, row.h, row.d * 0.8]} visible={false} />
+      ))}
 
       {/* 행랑 골목 안담 — 북쪽 줄(열린 협문 하나)과 서쪽 줄 */}
       <Wall axis="x" at={A.northZ} from={A.westX} to={A.eastEnd} height={WALL_H} gaps={[A.openGate]} />
@@ -74,7 +93,9 @@ export function BackyardZone({ reduceMotion }: { reduceMotion: boolean }) {
       <Box position={[A.westX - 0.22, 0.95, -50]} size={[0.06, 1.9, 1.1]} color={PALETTE.wood} solid={false} />
 
       {/* 굴뚝 */}
-      <Block x={[16.6, 17.4]} z={[-42.6, -41.8]} y={[0, 3]} color="#6e6a62" />
+      <Block x={[CHIMNEY[0] - 0.4, CHIMNEY[0] + 0.4]} z={[CHIMNEY[1] - 0.4, CHIMNEY[1] + 0.4]} y={[0, 3]} color="#6e6a62" surface="WallStone" />
+      {/* 굴뚝 연기 — 아주 느리게 오른다 */}
+      <Steam x={SMOKE_X} z={SMOKE_Z} y={3.05} count={quality === 'low' ? 6 : 14} opacity={0.035} color="#8f9096" rise={5} reduceMotion={reduceMotion} />
 
       <pointLight position={[POND_MID[0], 2.4, P.z[1] + 1.5]} color={LIGHT.lantern} intensity={6} distance={14} decay={1.6} />
       <pointLight position={[-12, 2.4, -44.5]} color={LIGHT.lantern} intensity={6} distance={14} decay={1.6} />

@@ -5,6 +5,7 @@ import { GltfVisual } from '../../core/world/GltfAsset'
 import { useBuoyancy } from '../../core/physics/useBuoyancy'
 import { useDraggable } from '../../core/objects/useDraggable'
 import { palaceModel } from './PalaceKit'
+import { Wisp } from './Wisp'
 import type { PalacePropKind } from './createPalaceDecor'
 
 type Shape = { box: [number, number, number] } | { ball: number } | { cylinder: [halfHeight: number, radius: number] }
@@ -63,11 +64,16 @@ export function PalaceProp({
   kind,
   position,
   rotationY = 0,
+  steaming = false,
+  reduceMotion = false,
 }: {
   id: string
   kind: PalacePropKind
   position: [number, number, number]
   rotationY?: number
+  /** 김이 오르는 찻잔 — 김은 잔을 따라다닌다 */
+  steaming?: boolean
+  reduceMotion?: boolean
 }) {
   const body = useRef<RapierRigidBody>(null)
   const s = SPEC[kind]
@@ -94,6 +100,7 @@ export function PalaceProp({
       <ModelBoundary label={MODEL[kind]}>
         <GltfVisual url={palaceModel(MODEL[kind])} />
       </ModelBoundary>
+      {steaming && <Wisp position={[0, s.half, 0]} reduceMotion={reduceMotion} />}
     </RigidBody>
   )
 }

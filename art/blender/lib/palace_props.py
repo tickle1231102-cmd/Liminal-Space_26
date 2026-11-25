@@ -144,3 +144,74 @@ def deumeu():
     for s in (-1, 1):
         o.append(torus(f"Ring{s}", 0.07, 0.012, (s * 0.47, 0.6, 0), iron, axis="z"))
     return o
+
+
+# ---------------------------------------------------------------- fixed props (origin = ground)
+
+def jangdok(open_top=False):
+    """장독 — glazed earthenware jar, 0.7 across and 0.87 high with its lid; the runtime scales it
+    per row. `open_top` leaves the lid off and fills it with still water to the brim."""
+    g = _m("JarGlaze", (0.1, 0.055, 0.035), 0.3)
+    o = [tcyl("Foot", 0.22, 0.08, (0, 0.04, 0), g, verts=18), tcyl("Low", 0.3, 0.2, (0, 0.18, 0), g, verts=18),
+         tcyl("Belly", 0.35, 0.3, (0, 0.43, 0), g, verts=18), tcyl("Shoulder", 0.3, 0.15, (0, 0.655, 0), g, verts=18),
+         tcyl("Neck", 0.23, 0.07, (0, 0.765, 0), g, verts=18)]
+    if open_top:
+        o.append(tcyl("Water", 0.2, 0.004, (0, 0.795, 0), h.flat("JarWater", (0.02, 0.035, 0.05), 0.04), verts=18))
+    else:
+        o += [tcyl("Lid", 0.27, 0.03, (0, 0.815, 0), g, verts=18), tcyl("Dome", 0.18, 0.025, (0, 0.84, 0), g, verts=18),
+              tcyl("Knob", 0.05, 0.03, (0, 0.865, 0), g, verts=10)]
+    return o
+
+
+def jangdok_open():
+    return jangdok(open_top=True)
+
+
+def pine():
+    """소나무 — one leaning pine for the pond island, about 3.3 m: bent trunk, flat needle clouds."""
+    bark, needle = _m("PineBark", (0.16, 0.09, 0.06), 0.95), _m("PineNeedle", (0.05, 0.11, 0.07), 0.9)
+    from bath_common import tcyl_between
+    pts = [(0, 0, 0), (0.18, 0.9, 0.05), (0.02, 1.8, -0.12), (0.4, 2.6, 0.05)]
+    o = [tcyl_between(f"Trunk{i}", 0.13 - i * 0.025, pts[i], pts[i + 1], bark, verts=8) for i in range(3)]
+    o.append(tcyl_between("Branch", 0.05, pts[2], (-0.7, 2.3, 0.3), bark, verts=6))
+    for k, (x, y, z, r) in enumerate(((0.5, 2.75, 0.05, 0.95), (-0.75, 2.4, 0.3, 0.6), (0.1, 3.0, -0.4, 0.6), (0.9, 2.5, 0.5, 0.5))):
+        o.append(tcyl(f"Cloud{k}", r, 0.22, (x, y, z), needle, verts=9))
+        o.append(tcyl(f"CloudTop{k}", r * 0.6, 0.14, (x, y + 0.16, z), needle, verts=9))
+    return o
+
+
+def queue_machine():
+    """번호표 기계 — waiting-number kiosk, 0.42 x 1.25 x 0.36, facing +Z. The runtime draws the display."""
+    steel, dark = _m("KioskSteel", (0.42, 0.44, 0.46), 0.4), _m("KioskDark", (0.05, 0.05, 0.055), 0.5)
+    return [tbox("Body", (0.42, 0.95, 0.36), (0, 0.475, 0), steel), tbox("Head", (0.42, 0.3, 0.3), (0, 1.1, -0.03), steel),
+            tbox("Bezel", (0.34, 0.2, 0.02), (0, 1.1, 0.125), dark), tbox("Slot", (0.16, 0.02, 0.02), (0, 0.82, 0.185), dark),
+            tbox("Ticket", (0.07, 0.05, 0.004), (0, 0.8, 0.19), _m("Ticket", (0.85, 0.84, 0.8), 0.9))]
+
+
+def sneakers():
+    """관람객 운동화 한 켤레 — set down side by side, toes towards -Z, laces tied."""
+    white, sole, lace = _m("ShoeWhite", (0.8, 0.8, 0.78), 0.7), _m("ShoeSole", (0.55, 0.55, 0.53), 0.8), _m("ShoeLace", (0.3, 0.32, 0.36), 0.8)
+    o = []
+    for s in (-1, 1):
+        x = s * 0.07
+        o += [tbox(f"Sole{s}", (0.1, 0.03, 0.28), (x, 0.015, 0), sole), tbox(f"Toe{s}", (0.095, 0.05, 0.11), (x, 0.055, -0.08), white),
+              tbox(f"Heel{s}", (0.095, 0.09, 0.13), (x, 0.075, 0.07), white), tbox(f"Lace{s}", (0.06, 0.012, 0.09), (x, 0.086, -0.045), lace)]
+    return o
+
+
+def book():
+    """펼쳐진 책 — stitched Korean binding lying open; both pages are blank."""
+    page, cover = _m("BookPage", (0.82, 0.78, 0.66), 0.95), _m("BookCover", (0.1, 0.13, 0.22), 0.8)
+    o = [tbox("Cover", (0.36, 0.008, 0.26), (0, 0.004, 0), cover)]
+    for s in (-1, 1):
+        o.append(tbox(f"Pages{s}", (0.165, 0.02, 0.24), (s * 0.086, 0.018, 0), page))
+        o[-1].rotation_euler = (0, -s * 0.07, 0)
+    return o
+
+
+def stamp_desk():
+    """방문 스탬프대 — small standing desk, top 0.5 x 0.4 at 0.95 m, with a stamp and an ink pad."""
+    wood, dark = _m("StampWood", (0.3, 0.19, 0.1), 0.6), _m("StampDark", (0.07, 0.05, 0.05), 0.5)
+    return [tbox("Post", (0.1, 0.9, 0.1), (0, 0.45, 0), wood), tbox("Foot", (0.4, 0.05, 0.4), (0, 0.025, 0), wood),
+            tbox("Top", (0.5, 0.04, 0.4), (0, 0.93, 0), wood), tbox("Pad", (0.09, 0.02, 0.07), (0.17, 0.96, 0.1), dark),
+            tcyl("Stamp", 0.02, 0.07, (0.17, 0.985, -0.06), dark, verts=8)]

@@ -138,6 +138,11 @@ export function createPalaceDecor(seed: string, zone: PalaceZoneName): PalacePro
   return props
 }
 
+/** 이번 시드에서 뚜껑이 열린 장독 (장독대의 몇 번째인지). */
+export function pickOpenJar(seed: string, count: number): number {
+  return Math.floor(seedrandom(`${seed}:palace:open-jar`)() * count)
+}
+
 /** 이번 시드에서 홍사초롱이 걸린 자리: 어느 회랑(side)의 몇 번째 기둥(index)인지. */
 export function pickHongsa(seed: string): { side: -1 | 1; index: number } {
   const rng = seedrandom(`${seed}:palace:hongsa`)
