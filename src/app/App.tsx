@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { GameCanvas } from './GameCanvas'
 import { TouchControls } from './TouchControls'
 import {
@@ -7,9 +7,11 @@ import {
   type ComfortSettings,
 } from './comfort'
 import { detectPlatform, isTouchPrimary } from './platform'
-import { SPACES, getSpace, loadSpaceId } from '../spaces/registry'
+import { SPACES, getSpace, loadSpaceId, saveSpaceId } from '../spaces/registry'
+import { SpaceSelect } from './SpaceSelect'
 import {
   bindDesktopInput,
+  exitPointerLock,
   pressReseed,
   requestPointerLock,
   setLookSensitivity,
@@ -21,6 +23,8 @@ export function App() {
   const [comfort, setComfort] = useState<ComfortSettings>(() => loadComfortSettings())
   const [spaceId, setSpaceId] = useState(() => loadSpaceId())
   const space = getSpace(spaceId)
+  // 공간 전환 페이지. 주소 끝에 #spaces 를 붙이면 바로 열린다.
+  const [selecting, setSelecting] = useState(() => window.location.hash === '#spaces')
   const [pointerLocked, setPointerLocked] = useState(false)
   const platform = detectPlatform()
   const touch = isTouchPrimary()
@@ -37,7 +41,7 @@ export function App() {
 
   // Esc로 풀린 포인터 락을 화면 클릭으로 다시 잡는다 (버튼 클릭은 제외).
   useEffect(() => {
-    if (!started || touch) return
+    if (!started || touch || selecting) return
 
     const onLockChange = () => setPointerLocked(document.pointerLockElement != null)
     const onClick = (e: MouseEvent) => {
@@ -53,7 +57,47 @@ export function App() {
       document.removeEventListener('pointerlockchange', onLockChange)
       document.removeEventListener('click', onClick)
     }
+  }, [started, touch, selecting])
+
+  const openSelect = useCallback(() => {
+    exitPointerLock()
+    setSelecting(true)
+  }, [])
+
+  const closeSelect = useCallback(() => {
+    setSelecting(false)
+    if (window.location.hash === '#spaces') {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      } catch {
+        // 주소를 바꿀 수 없는 셸에서는 그대로 둔다
+      }
+    }
+    if (started && !touch) requestPointerLock(document.body)
   }, [started, touch])
+
+  const selectSpace = useCallback(
+    (id: string) => {
+      if (id !== spaceId) {
+        setSpaceId(id)
+        saveSpaceId(id)
+      }
+      closeSelect()
+    },
+    [spaceId, closeSelect],
+  )
+
+  // Tab으로 공간 전환 페이지를 연다 (열린 동안의 Tab은 카드 사이 포커스 이동).
+  useEffect(() => {
+    if (selecting) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Tab') return
+      e.preventDefault()
+      openSelect()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selecting, openSelect])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -92,12 +136,22 @@ export function App() {
         key={space.id}
         comfort={comfort}
         audioEnabled={audioEnabled}
-        started={started}
+        started={started && !selecting}
         space={space}
       />
-      <TouchControls enabled={started} />
+      <TouchControls enabled={started && !selecting} />
 
-      {!started && (
+      {selecting && (
+        <SpaceSelect
+          spaces={SPACES}
+          currentId={space.id}
+          touch={touch}
+          onSelect={selectSpace}
+          onClose={closeSelect}
+        />
+      )}
+
+      {!started && !selecting && (
         <div
           className="hud-overlay"
           role="button"
@@ -117,30 +171,17 @@ export function App() {
                 ? '탭해서 입장 — 스틱 이동 · 드래그 시점 · JUMP / E'
                 : `WASD 이동 · Space 점프 · 마우스 시점 · E ${space.interactVerb} · R 재시드`}
             </p>
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-              {SPACES.filter((s) => s.id !== space.id).map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  style={{
-                    marginTop: '0.4rem',
-                    background: 'transparent',
-                    color: 'rgba(232,228,216,0.7)',
-                    border: '1px solid rgba(232,228,216,0.22)',
-                    padding: '0.35rem 0.7rem',
-                    fontSize: '0.72rem',
-                    letterSpacing: '0.08em',
-                    cursor: 'pointer',
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setSpaceId(s.id)
-                  }}
-                >
-                  {s.name}로 →
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              className="hud-button"
+              style={{ marginTop: '0.4rem' }}
+              onClick={(e) => {
+                e.stopPropagation()
+                openSelect()
+              }}
+            >
+              다른 공간 ({SPACES.length}){touch ? '' : ' · Tab'}
+            </button>
             <p style={{ opacity: 0.45, fontSize: '0.8rem' }}>
               platform: {platform} · [ ] FOV · M reduce motion · F3 FPS
             </p>
@@ -148,30 +189,19 @@ export function App() {
         </div>
       )}
 
-      {started && !touch && !pointerLocked && (
+      {started && !touch && !pointerLocked && !selecting && (
         <div className="hud-resume">드래그로 둘러보기 · 클릭하면 마우스 잠금 · Esc로 해제</div>
       )}
 
-      {started && (
-        <button
-          type="button"
-          style={{
-            position: 'absolute',
-            right: 12,
-            top: 12,
-            zIndex: 12,
-            background: 'rgba(10,12,18,0.4)',
-            color: 'rgba(232,228,216,0.65)',
-            border: '1px solid rgba(232,228,216,0.15)',
-            padding: '0.35rem 0.6rem',
-            fontSize: '0.7rem',
-            letterSpacing: '0.08em',
-            cursor: 'pointer',
-          }}
-          onClick={() => pressReseed()}
-        >
-          RESEED
-        </button>
+      {started && !selecting && (
+        <div className="hud-topbar">
+          <button type="button" className="hud-button" onClick={openSelect}>
+            공간
+          </button>
+          <button type="button" className="hud-button" onClick={() => pressReseed()}>
+            RESEED
+          </button>
+        </div>
       )}
     </div>
   )

@@ -222,3 +222,134 @@ body,
   letter-spacing: 0.06em;
   pointer-events: none;
 }
+
+/* 화면 위 작은 버튼 (공간 · RESEED · 닫기) */
+.hud-topbar {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 12;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.hud-button {
+  background: rgba(10, 12, 18, 0.4);
+  color: rgba(232, 228, 216, 0.7);
+  border: 1px solid rgba(232, 228, 216, 0.2);
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.hud-button:hover,
+.hud-button:focus-visible {
+  color: #e8e4d8;
+  border-color: rgba(232, 228, 216, 0.45);
+  outline: none;
+}
+
+/* 공간 전환 페이지 */
+.space-select {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: rgba(10, 12, 18, 0.88);
+}
+
+.space-select-panel {
+  width: 100%;
+  max-width: 34rem;
+  margin: auto 0;
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
+.space-select-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.space-select-header h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+}
+
+.space-select-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.space-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.8rem 1rem;
+  box-sizing: border-box;
+  text-align: left;
+  font: inherit;
+  color: #e8e4d8;
+  background: rgba(232, 228, 216, 0.03);
+  border: 1px solid rgba(232, 228, 216, 0.14);
+  cursor: pointer;
+}
+.space-card:hover,
+.space-card:focus-visible {
+  background: rgba(232, 228, 216, 0.08);
+  border-color: rgba(232, 228, 216, 0.4);
+  outline: none;
+}
+.space-card[aria-current='true'] {
+  border-color: rgba(255, 214, 150, 0.5);
+}
+
+.space-card-index {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  opacity: 0.45;
+  font-variant-numeric: tabular-nums;
+}
+.space-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.space-card-name {
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+.space-card-intro {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  opacity: 0.6;
+}
+.space-card-current {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #ffd99a;
+}
+
+.space-select-hint {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  opacity: 0.45;
+}
