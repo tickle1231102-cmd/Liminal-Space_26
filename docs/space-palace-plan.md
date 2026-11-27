@@ -1,6 +1,6 @@
 # 공간 디자인 계획 — 밤의 궁궐
 
-> **상태**: 5단계까지 구현. 남은 것은 중급 안드로이드 실기기 측정(`docs/PERF_CHECKPOINT.md`)과 이변 찾기 모드 자체의 구현(PRD 14절, `src/core/anomaly`는 아직 없다). 공간 ID `palace` (`?space=palace`, `src/spaces/palace`, `art/blender/palace`).
+> **상태**: 5단계까지 구현. 남은 것은 중급 안드로이드 실기기 측정(`docs/PERF_CHECKPOINT.md`), 그리고 궁궐을 이변 찾기 모드(PRD 14절, `src/core/anomaly`)에 올리는 일이다. 모드는 센토에서 먼저 돌고 있고, 궁궐은 아직 `anomaly`를 선언하지 않아 이 모드에 나오지 않는다. 공간 ID `palace` (`?space=palace`, `src/spaces/palace`, `art/blender/palace`).
 > "밤의 텅 빈 궁궐 회랑"과 "아무도 없는 한옥 대청" 두 장면을 한 공간으로 묶는다. AGENTS.md의 절대 규칙·디자인 원칙과 PRD 12~13절의 4구역 존 매핑 방식을 그대로 상속한다.
 > 좌표와 수치는 화이트박스용 초안이다. 조명·재질·세부 좌표는 Cursor에서 눈으로 보며 조정한다.
 
@@ -236,7 +236,7 @@ zones/GateZone.tsx  CourtZone.tsx  CorridorZone.tsx(side='east'|'west'|'south')
 ## 9. 이변 찾기 모드 카탈로그 초안 (PRD 14절)
 
 고리: 앞마당 → 궁문 → 조정 → 동회랑 → 대청 → 뒤뜰 → 서회랑 → 궁문 → 앞마당. 카운터 표시는 매표소 옆 번호표 기계의 발권 번호(0000~0008). 배회 모드에서 7초마다 혼자 오르던 숫자가 이 모드에서는 맞힌 횟수가 된다.
-모드 자체(`src/core/anomaly`, `SpaceDefinition.anomaly`)는 아직 없다. 아래는 그 모드가 생겼을 때 `AnomalyDef.apply`가 건드릴 곳까지 적은 초안이다. 전부 되돌릴 수 있는 변경이고, 사람 형상·소리로 놀래키는 것은 없다.
+모드(`src/core/anomaly`)는 센토에 먼저 들어갔다. 궁궐은 아직 `SpaceDefinition.anomaly`를 선언하지 않았고, 아래는 선언할 때 각 이변이 `useAnomaly(id)`로 건드릴 곳까지 적은 초안이다. 전부 되돌릴 수 있는 변경이고, 사람 형상·소리로 놀래키는 것은 없다.
 이 모드에서는 소품 시드를 고정한다. 홍사초롱 자리와 열린 장독은 배회 모드에서 재시드로 바뀌는 것이라, 시드가 흔들리면 이변과 구별할 수 없다.
 
 | 세기 | 이변 | 건드리는 곳 |
