@@ -1,8 +1,9 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { useMemo } from 'react'
+import { DistanceLod } from '../../../core/world/DistanceLod'
 import { Steam } from '../../../core/world/Steam'
 import { Water } from '../../../core/world/WaterSurface'
-import { Block, Box, Floor, LIGHT, Model, ModelRow, PALETTE, Ramp, Wall } from '../PalaceKit'
+import { Block, Box, Floor, Model, ModelRow, PALETTE, PalaceLight, Ramp, Wall } from '../PalaceKit'
 import { useOpenJar } from '../PalaceProps'
 import { ALLEY, BACKYARD, CORRIDOR_H, COURT, JANGDOK, POND, WALL_H } from '../layout'
 
@@ -30,6 +31,8 @@ const JARS = JAR_ROWS.flatMap((row) =>
 )
 const CHIMNEY: [number, number] = [17, -42.2]
 const SMOKE_X: [number, number] = [CHIMNEY[0] - 0.15, CHIMNEY[0] + 0.15]
+/** 이 거리 밖에서는 뒤뜰의 장식을 그리지 않는다 (조정 북쪽 절반부터 보인다) */
+const LOD_NEAR = 52
 const SMOKE_Z: [number, number] = [CHIMNEY[1] - 0.15, CHIMNEY[1] + 0.15]
 
 /**
@@ -70,15 +73,12 @@ export function BackyardZone({ reduceMotion, quality }: { reduceMotion: boolean;
           <meshStandardMaterial color={PALETTE.earth} roughness={0.9} />
         </mesh>
       </RigidBody>
-      <Model name="pine" position={[POND_MID[0], 0.15, POND_MID[1]]} rotationY={0.8} />
       <Water id="palace-pond" x={P.x} z={P.z} y={P.surface} floor={P.bottom} color="#3d5a63" reduceMotion={reduceMotion} />
 
       {/* 장독대 */}
       <Block x={J.x} z={J.z} y={[0, J.top]} color={PALETTE.stone} surface="Granite" />
       <Ramp x={J.ramp.x} z={J.ramp.z} from={0} to={J.top} toward="-x" />
-      {/* 장독 — 겉모습은 모델(줄마다 크기만 다르다), 콜라이더는 박스. 하나만 뚜껑이 열려 물이 차 있다 */}
-      <ModelRow name="jangdok" items={closed} />
-      <ModelRow name="jangdok_open" items={opened} />
+      {/* 장독 콜라이더 (겉모습은 아래 LOD 묶음의 모델) */}
       {JARS.map(({ position: [x, , z], row }) => (
         <Box key={`${x}:${z}`} position={[x, J.top + row.h / 2, z]} size={[row.d * 0.8, row.h, row.d * 0.8]} visible={false} />
       ))}
@@ -86,20 +86,28 @@ export function BackyardZone({ reduceMotion, quality }: { reduceMotion: boolean;
       {/* 행랑 골목 안담 — 북쪽 줄(열린 협문 하나)과 서쪽 줄 */}
       <Wall axis="x" at={A.northZ} from={A.westX} to={A.eastEnd} height={WALL_H} gaps={[A.openGate]} />
       <Wall axis="z" at={A.westX} from={A.northZ} to={A.southEnd} height={WALL_H} />
-      {/* 닫힌 협문 — 안담에 붙은 문짝 */}
-      {A.closedGates.map((x) => (
-        <Box key={x} position={[x, 0.95, A.northZ - 0.22]} size={[1.1, 1.9, 0.06]} color={PALETTE.wood} solid={false} />
-      ))}
-      <Box position={[A.westX - 0.22, 0.95, -50]} size={[0.06, 1.9, 1.1]} color={PALETTE.wood} solid={false} />
-
       {/* 굴뚝 */}
       <Block x={[CHIMNEY[0] - 0.4, CHIMNEY[0] + 0.4]} z={[CHIMNEY[1] - 0.4, CHIMNEY[1] + 0.4]} y={[0, 3]} color="#6e6a62" surface="WallStone" />
-      {/* 굴뚝 연기 — 아주 느리게 오른다 */}
-      <Steam x={SMOKE_X} z={SMOKE_Z} y={3.05} count={quality === 'low' ? 6 : 14} opacity={0.035} color="#8f9096" rise={5} reduceMotion={reduceMotion} />
+      {/* 보이기만 하는 것들 — 대청 채에 가려 조정 남쪽에서는 보이지 않으므로 멀면 그리지 않는다. 콜라이더와 조명은 밖에 둔다 */}
+      <DistanceLod center={[0, 0, -49]} near={LOD_NEAR}>
+        <Model name="pine" position={[POND_MID[0], 0.15, POND_MID[1]]} rotationY={0.8} />
+        {/* 장독 — 줄마다 크기만 다르다. 하나만 뚜껑이 열려 물이 차 있다 */}
+        <ModelRow name="jangdok" items={closed} />
+        <ModelRow name="jangdok_open" items={opened} />
+        {/* 닫힌 협문 — 안담에 붙은 문짝 */}
+        {A.closedGates.map((x) => (
+          <Box key={x} position={[x, 0.95, A.northZ - 0.22]} size={[1.1, 1.9, 0.06]} color={PALETTE.wood} solid={false} />
+        ))}
+        <Box position={[A.westX - 0.22, 0.95, -50]} size={[0.06, 1.9, 1.1]} color={PALETTE.wood} solid={false} />
+        {/* 굴뚝 연기 — 아주 느리게 오른다 */}
+        <Steam x={SMOKE_X} z={SMOKE_Z} y={3.05} count={quality === 'low' ? 6 : 14} opacity={0.035} color="#8f9096" rise={5} reduceMotion={reduceMotion} />
+      </DistanceLod>
 
-      <pointLight position={[POND_MID[0], 2.4, P.z[1] + 1.5]} color={LIGHT.lantern} intensity={6} distance={14} decay={1.6} />
-      <pointLight position={[-12, 2.4, -44.5]} color={LIGHT.lantern} intensity={6} distance={14} decay={1.6} />
-      <pointLight position={[-18.7, 2, -50]} color={LIGHT.lantern} intensity={4} distance={10} decay={1.6} />
+      <PalaceLight position={[POND_MID[0], 2.4, P.z[1] + 1.5]} intensity={6} distance={14} />
+      <PalaceLight position={[-12, 2.4, -44.5]} intensity={6} distance={14} only="high" />
+      <PalaceLight position={[-18.7, 2, -50]} intensity={4} distance={10} only="high" />
+      {/* 모바일은 장독대 등 하나가 골목 어귀까지 맡는다 */}
+      <PalaceLight position={[-14, 2.4, -46]} intensity={7} distance={17} only="low" />
     </group>
   )
 }

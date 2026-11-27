@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import type { InstanceXform } from '../../../core/world/GltfAsset'
+import { getQuality } from '../../../core/world/quality'
 import { Block, Box, ColumnCollider, Floor, LanternLight, ModelRow, PALETTE, Wall } from '../PalaceKit'
 import { useHongsa } from '../PalaceProps'
 import { CORRIDOR_BAY, CORRIDOR_BAYS, CORRIDOR_EAST, CORRIDOR_H, CORRIDOR_WEST, COURT } from '../layout'
@@ -21,13 +22,14 @@ const bays: InstanceXform[] = SIDES.flatMap((s) =>
     rotationY: (s * Math.PI) / 2,
   })),
 )
+/** 빛을 내는 초롱의 기둥 번호 — 데스크톱은 회랑마다 셋, 모바일은 둘 (초롱 모델은 전부 걸려 있고 스스로 빛난다) */
+const LIT = { high: [1, 5, 9], low: [2, 8] }
 /** 초롱은 기둥마다 회랑 안쪽 들보에 걸린다 */
 const lanterns = SIDES.flatMap((s) =>
   COLUMN_Z.map((z, i) => ({
     position: [s * (C.x[1] + 0.9), COLUMN_H, z] as [number, number, number],
     side: s,
     index: i,
-    lit: i % 4 === 1,
   })),
 )
 /** 드므 — 마당 네 모서리 (고정) */
@@ -76,7 +78,7 @@ export function CourtZone() {
       <ModelRow name="lantern_cheongsa" items={blue} />
       <ModelRow name="lantern_hongsa" items={red} />
       {lanterns
-        .filter((l) => l.lit)
+        .filter((l) => LIT[getQuality()].includes(l.index))
         .map((l) => (
           <LanternLight key={l.position.join()} position={[l.position[0], COLUMN_H - 0.4, l.position[2]]} />
         ))}

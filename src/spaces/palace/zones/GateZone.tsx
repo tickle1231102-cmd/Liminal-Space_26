@@ -1,4 +1,4 @@
-import { Block, Box, ColumnCollider, Floor, LIGHT, Model, ModelRow, PALETTE, Wall } from '../PalaceKit'
+import { Block, Box, ColumnCollider, Floor, LIGHT, Model, ModelRow, PALETTE, PalaceLight, Wall } from '../PalaceKit'
 import { CORRIDOR_BAY, CORRIDOR_H, FORECOURT, GATE, GATE_OPEN, SOUTH_RANGE, WALL_H } from '../layout'
 
 const F = FORECOURT
@@ -34,7 +34,7 @@ export function GateZone() {
       {/* 매표소 — 유리창만 켜져 있다 */}
       <Block x={[-9, -6]} z={[13, 15.5]} y={[0, 2.6]} color="#c9c6bd" />
       <Box position={[-7.5, 1.5, 15.53]} size={[2.2, 0.9, 0.04]} color="#101418" emissive={LIGHT.booth} emissiveIntensity={1.2} solid={false} />
-      <pointLight position={[-7.5, 2, 17]} color={LIGHT.booth} intensity={8} distance={12} decay={1.6} />
+      <PalaceLight position={[-7.5, 2, 17]} color={LIGHT.booth} intensity={8} distance={12} />
       {/* 야간 개장 입간판, 관람 안내판 */}
       <Block x={[-4.6, -3.8]} z={[12.4, 12.6]} y={[0, 1.6]} color="#1b1d22" />
       <Block x={[6.2, 8.2]} z={[13, 13.2]} y={[0, 1.9]} color="#3a3d44" />

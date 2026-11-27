@@ -16,6 +16,7 @@ import { BackyardZone } from './zones/BackyardZone'
  * 기둥·목구조·지붕과 초롱은 Blender 모델(art/blender/palace)이 맡는다.
  * 3단계: 물리 소품(PalaceProps)과 홍사초롱·열린 장독 자리는 재시드로 바뀐다.
  * 4단계: 파편(PalaceFragments), 물에만 비치는 달(MoonReflection), 찻잔 김·굴뚝 연기, 합성 앰비언스(PalaceAudio).
+ * 5단계: 모바일 프리셋은 포인트 라이트 8개(데스크톱 12개), 먼 구역의 소품과 뒤뜰 장식은 거리로 감춘다(DistanceLod).
  */
 export default function PalaceWorld({ reduceMotion, audioEnabled, quality }: SpaceWorldProps) {
   return (

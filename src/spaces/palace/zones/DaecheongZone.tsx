@@ -1,4 +1,4 @@
-import { Block, ColumnCollider, Floor, LIGHT, Model, PALETTE, Ramp, Wall } from '../PalaceKit'
+import { Block, ColumnCollider, Floor, LIGHT, Model, PALETTE, PalaceLight, Ramp, Wall } from '../PalaceKit'
 import { DAECHEONG, DOORS, HALL_COLUMN_TOP, HALL_RANGE, MARU, NUMARU, NUMARU_TOP, ONDOL, ONDOL_H, RAMP_RUN } from '../layout'
 
 const H = HALL_RANGE
@@ -55,8 +55,10 @@ export function DaecheongZone() {
       <Wall axis="z" at={O.x[0]} from={O.z[0]} to={O.z[1]} base={MARU} height={ONDOL_H} gaps={[DOORS.ondolWest]} doorHeight={2} thickness={0.2} color={PALETTE.hanji} surface="Hanji" glow={HANJI_GLOW} />
       <Block x={O.x} z={O.z} y={[MARU + ONDOL_H - 0.06, MARU + ONDOL_H]} color={PALETTE.plaster} surface="Hanji" solid={false} />
 
-      <pointLight position={[0, MARU + 2.6, MID_Z]} color={LIGHT.lantern} intensity={10} distance={16} decay={1.6} />
-      <pointLight position={[-12.5, NUMARU_TOP + 2.2, MID_Z]} color={LIGHT.lantern} intensity={5} distance={12} decay={1.6} />
+      {/* 모바일은 대청 등 하나를 누마루 쪽으로 당겨 둘을 겸한다 */}
+      <PalaceLight position={[0, MARU + 2.6, MID_Z]} intensity={10} distance={16} only="high" />
+      <PalaceLight position={[-12.5, NUMARU_TOP + 2.2, MID_Z]} intensity={5} distance={12} only="high" />
+      <PalaceLight position={[-3, MARU + 2.6, MID_Z]} intensity={11} distance={19} only="low" />
     </group>
   )
 }

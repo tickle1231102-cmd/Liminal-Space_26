@@ -333,7 +333,34 @@ export function ModelRow({ name, items }: { name: string; items: InstanceXform[]
   )
 }
 
-/** 초롱 불빛 — 초롱 모델은 ModelRow로 따로 놓고, 여기서는 그림자 없는 포인트 라이트만 켠다. */
+/**
+ * 조명 등급 — 포인트 라이트는 모든 픽셀에서 계산되므로 모바일 프리셋에서는 수를 줄인다.
+ * 'high'는 데스크톱에서만, 'low'는 모바일에서만 켜진다. 빛을 내는 재질(초롱·창호)은 등급과 무관하게 늘 보인다.
+ * 켜진 조명 수가 실행 중에 바뀌면 셰이더가 다시 컴파일되므로, 조명은 DistanceLod 그룹 밖에 둔다.
+ */
+export type LightTier = 'high' | 'low'
+const tierOn = (only?: LightTier) => !only || only === getQuality()
+
+/** 그림자 없는 포인트 라이트 한 개. */
+export function PalaceLight({
+  position,
+  color = LIGHT.lantern,
+  intensity,
+  distance,
+  only,
+}: {
+  position: Vec3
+  color?: string
+  intensity: number
+  distance: number
+  only?: LightTier
+}) {
+  if (!tierOn(only)) return null
+  return <pointLight position={position} color={color} intensity={intensity} distance={distance} decay={1.6} />
+}
+
+/** 초롱 불빛 — 초롱 모델은 ModelRow로 따로 놓고, 여기서는 빛만 켠다. 모바일은 수가 적은 대신 조금 멀리 닿는다. */
 export function LanternLight({ position }: { position: Vec3 }) {
-  return <pointLight position={position} color={LIGHT.lantern} intensity={7} distance={13} decay={1.6} />
+  const low = getQuality() === 'low'
+  return <PalaceLight position={position} intensity={low ? 9 : 7} distance={low ? 17 : 13} />
 }
