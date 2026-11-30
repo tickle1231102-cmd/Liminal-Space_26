@@ -54,6 +54,7 @@
   - `spaces/school` 심야 학교(PRD 12절): `zones/`(현관·복도·급식실·강당/방송실), `objects/`, `audio/`, 키트·텍스처·파편
   - `spaces/bathhouse` 심야 센토(PRD 13절): `zones/`(겐칸·탈의실·욕실·보일러실, 여탕 날개는 `WomenDressingZone` + `BathHallZone side="women"` 거울상, 보일러실 철창까지 가는 `ServiceCorridorZone`), `BathKit`(콜라이더·모듈 배치 키트, 모델은 `art/blender/bathhouse`), 분위기
   - `spaces/jjimjilbang` 새벽의 찜질방(PRD 15절, 계획은 `docs/space-jjimjilbang-plan.md`): `layout.ts`(평면 좌표 원본), `JjimKit`(박스 셸 + 공용 표면 재질 + 모델 배치, 모델은 `art/blender/jjimjilbang`, 공용 재질은 `art/blender/lib/jjim_common.py`), `zones/`(입구·찜질 골목·테마방·대청마루·토굴 수면실·직원 통로), `createJjimDecor`·`JjimProp(s)`(시드 소품 배치, 밀기/끌기·부력), `JjimMachines`(혼자 움직이는 안마의자·온도계·세탁기·TV), `JjimFragments`, `JjimAudio`. 계획의 5단계까지 구현 — 모바일('low')에서는 `JjimKit`의 `FillLight`/`Lamp lit`으로 조명 수를 줄인다. 실기기 성능 측정은 아직 없다.
+  - `spaces/palace` 밤의 궁궐(PRD 16절, 계획은 `docs/space-palace-plan.md`): `layout.ts`(평면 좌표 원본), `PalaceKit`(박스·벽·경사로에 표면 재질을 입히는 키트, 모델 배치 `Model`/`ModelRow`), `zones/`(매표소 앞마당과 궁문·조정과 회랑·대청/누마루/온돌방·뒤뜰). 담장·기단·바닥은 박스, 기둥·목구조·지붕·초롱은 `art/blender/palace` 모델이다. 물리 소품은 `PalaceProp`/`PalaceProps`와 시드 배치 `createPalaceDecor`(모델은 `art/blender/lib/palace_props.py`). 파편은 `PalaceFragments`, 합성 앰비언스는 `PalaceAudio`, 물에만 비치는 달은 `MoonReflection`, 찻잔 김은 `Wisp`. 포인트 라이트는 `PalaceLight`의 `only`로 프리셋별 수를 정하고(데스크톱 12, 모바일 8) `DistanceLod` 묶음 밖에 둔다. 5단계까지 구현 — 남은 것은 실기기 성능 측정. 한옥 모델 공용 헬퍼는 `art/blender/lib/hanok.py`(곡선 지붕·기와 텍스처·서까래·기둥·칸 모듈·재질).
 - `art/blender` — Blender 헤드리스 모델 스크립트(`lib/` 공용, `<space>/<name>.py`) → `npm run assets:build` → `public/assets/models/<space>/`
 - `public/assets` — glTF/오디오 (출처는 `ATTRIBUTION.md`)
 - `electron/` — Steam용 Electron 셸
@@ -77,6 +78,7 @@
   3. `src/spaces/registry.ts`의 `SPACES`에 한 줄 추가 (첫 항목이 기본 공간)
   4. 모델은 `art/blender/<id>/*.py` → `npm run assets:build`, 출처는 `public/assets/ATTRIBUTION.md`
   5. 이 절의 구조 목록과 PRD에 공간 설명을 추가
+- **공간 전환 페이지**: `src/app/SpaceSelect.tsx`가 `SPACES`의 모든 공간을 한 화면에 나열한다(시작 화면의 "다른 공간" 버튼, 플레이 중 우상단 "공간" 버튼, Tab 키, 주소 끝 `#spaces`). 공간을 고르면 주소의 `?space=<id>`도 함께 바뀐다. 카드에는 `SpaceDefinition`의 `name`과 `intro[0]`이 나오므로 새 공간은 이 두 값만 채우면 되고, 전환 UI를 공간마다 따로 만들지 않는다.
 - **품질 프리셋**: 공간 월드는 `quality: 'high' | 'low'`(SpaceWorldProps)를 받는다. 'low'(모바일)는 입자·후처리를 줄인다. 모델 URL처럼 트리 밖에서 필요하면 `core/world/quality`의 `getQuality()`를 쓴다.
 - **모바일 모델 변형**: `scripts/build-assets.mjs`의 `MOBILE_VARIANT_SPACES`에 든 공간은 모델마다 512px 텍스처의 `<name>.mobile.glb`가 함께 생성된다. 새 공간도 고품질 텍스처를 쓰면 여기에 추가한다.
 - **모델 로드 실패 격리**: 공간 모델은 `core/world/ModelBoundary`로 감싼다 — 파일 하나가 없어도 그 오브젝트만 빠지고 공간은 계속 돈다.
